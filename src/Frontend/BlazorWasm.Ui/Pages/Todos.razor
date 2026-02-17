@@ -1,0 +1,52 @@
+@page "/todos"
+@using BlazorWasm.Ui.Models
+@inject HttpClient Http
+
+<PageTitle>Todos</PageTitle>
+
+<h1>Todos (Slice 2)</h1>
+
+@if (todos == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>UserId</th>
+                <th>Title</th>
+                <th>Completed</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var todo in todos)
+            {
+                <tr>
+                    <td>@todo.Id</td>
+                    <td>@todo.UserId</td>
+                    <td>@todo.Title</td>
+                    <td>@(todo.Completed ? "Yes" : "No")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<ExternalTodo>? todos;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            todos = await Http.GetFromJsonAsync<List<ExternalTodo>>("api/slice2/todos");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading todos: {ex.Message}");
+        }
+    }
+}

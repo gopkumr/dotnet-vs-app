@@ -1,0 +1,30 @@
+name: Build Frontend
+
+on:
+  workflow_call:
+    inputs:
+      build_configuration:
+        required: false
+        type: string
+        default: 'Release'
+
+jobs:
+  build-frontend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '10.0.x'
+        include-preview: true
+
+    - name: Publish Blazor WASM
+      run: dotnet publish src/Frontend/BlazorWasm.Ui/BlazorWasm.Ui.csproj --configuration ${{ inputs.build_configuration }} --output ./publish/frontend
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: frontend-ui
+        path: ./publish/frontend/wwwroot

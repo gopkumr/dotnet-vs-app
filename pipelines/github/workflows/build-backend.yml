@@ -1,0 +1,39 @@
+name: Build Backend
+
+on:
+  workflow_call:
+    inputs:
+      build_configuration:
+        required: false
+        type: string
+        default: 'Release'
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v3
+      with:
+        dotnet-version: '10.0.x'
+        include-preview: true
+
+    - name: Restore dependencies
+      run: dotnet restore src/Backend/Host.Api/Host.Api.csproj
+
+    - name: Build
+      run: dotnet build src/Backend/Host.Api/Host.Api.csproj --configuration ${{ inputs.build_configuration }} --no-restore
+
+    - name: Test
+      run: dotnet test tests/**/*.csproj --configuration ${{ inputs.build_configuration }} --no-build --verbosity normal
+
+    - name: Publish
+      run: dotnet publish src/Backend/Host.Api/Host.Api.csproj --configuration ${{ inputs.build_configuration }} --output ./publish/backend
+
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: backend-api
+        path: ./publish/backend

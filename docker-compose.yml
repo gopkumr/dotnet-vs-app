@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  backend-api:
+    image: ${DOCKER_REGISTRY-}backend-api
+    build:
+      context: .
+      dockerfile: src/Backend/Host.Api/Dockerfile
+    ports:
+      - "5167:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__Slice1Db=Server=sql-server;Database=DotnetVS_Slice1;User Id=sa;Password=YourStrong@Password;TrustServerCertificate=True;
+      - ConnectionStrings__Slice3Db=Server=sql-server;Database=DotnetVS_Slice3;User Id=sa;Password=YourStrong@Password;TrustServerCertificate=True;
+    depends_on:
+      - sql-server
+
+  sql-server:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Password
+    ports:
+      - "1433:1433"

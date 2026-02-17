@@ -1,0 +1,36 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+  azureSubscription: 'MyAzureConnection'
+  resourceGroupName: 'rg-dotnetvs-dev'
+
+stages:
+- stage: Build
+  jobs:
+  - job: BuildBackend
+    steps:
+    - template: templates/build-backend.yml
+      parameters:
+        buildConfiguration: $(buildConfiguration)
+
+  - job: BuildFrontend
+    steps:
+    - template: templates/build-frontend.yml
+      parameters:
+        buildConfiguration: $(buildConfiguration)
+
+- stage: Deploy
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: DeployInfra
+    steps:
+    - template: templates/deploy-infra.yml
+      parameters:
+        azureSubscription: $(azureSubscription)
+        resourceGroupName: $(resourceGroupName)

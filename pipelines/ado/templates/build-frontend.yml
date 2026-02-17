@@ -1,0 +1,24 @@
+parameters:
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+
+steps:
+- task: UseDotNet@2
+  displayName: 'Use .NET 10.0'
+  inputs:
+    packageType: 'sdk'
+    version: '10.0.x'
+    includePreviewVersions: true
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build & Publish Blazor WASM'
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: 'src/Frontend/BlazorWasm.Ui/BlazorWasm.Ui.csproj'
+    arguments: '--configuration ${{ parameters.buildConfiguration }} --output $(Build.ArtifactStagingDirectory)/frontend'
+    zipAfterPublish: false
+
+- publish: $(Build.ArtifactStagingDirectory)/frontend/wwwroot
+  artifact: frontend-ui

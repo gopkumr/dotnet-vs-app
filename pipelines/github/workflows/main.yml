@@ -1,0 +1,29 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  call-build-backend:
+    uses: ./.github/workflows/build-backend.yml
+    with:
+      build_configuration: 'Release'
+
+  call-build-frontend:
+    uses: ./.github/workflows/build-frontend.yml
+    with:
+      build_configuration: 'Release'
+
+  call-deploy-infra:
+    needs: [call-build-backend, call-build-frontend]
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-infra.yml
+    with:
+      environment: 'dev'
+      resource_group_name: 'rg-dotnetvs-dev'
+    secrets:
+      AZURE_CREDENTIALS: ${{ secrets.AZURE_CREDENTIALS }}
+      SQL_ADMIN_PASSWORD: ${{ secrets.SQL_ADMIN_PASSWORD }}

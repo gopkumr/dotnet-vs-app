@@ -1,0 +1,79 @@
+@page "/customers"
+@using BlazorWasm.Ui.Models
+@inject HttpClient Http
+
+<PageTitle>Customers</PageTitle>
+
+<h1>Customers (Slice 3)</h1>
+
+@if (customers == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var customer in customers)
+            {
+                <tr>
+                    <td>@customer.Id</td>
+                    <td>@customer.FullName</td>
+                    <td>@customer.Email</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h3>Add Customer</h3>
+    <EditForm Model="@newCustomer" OnValidSubmit="@CreateCustomer">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label for="fullname" class="form-label">Full Name</label>
+            <InputText id="fullname" class="form-control" @bind-Value="newCustomer.FullName" />
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" class="form-control" @bind-Value="newCustomer.Email" />
+        </div>
+        <button type="submit" class="btn btn-primary">Create</button>
+    </EditForm>
+}
+
+@code {
+    private List<Customer>? customers;
+    private Customer newCustomer = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCustomers();
+    }
+
+    private async Task LoadCustomers()
+    {
+        try
+        {
+            customers = await Http.GetFromJsonAsync<List<Customer>>("api/slice3/customers");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading customers: {ex.Message}");
+        }
+    }
+
+    private async Task CreateCustomer()
+    {
+        await Http.PostAsJsonAsync("api/slice3/customers", newCustomer);
+        newCustomer = new Customer();
+        await LoadCustomers();
+    }
+}

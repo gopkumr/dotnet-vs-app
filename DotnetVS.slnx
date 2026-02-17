@@ -1,0 +1,24 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Backend/">
+    <Project Path="src/Backend/Host.Api/Host.Api.csproj" />
+    <Project Path="src/Backend/SharedKernel/SharedKernel.csproj" />
+    <Project Path="src/Backend/Slice1.Onion/Slice1.Onion.csproj" />
+    <Project Path="src/Backend/Slice2.Services/Slice2.Services.csproj" />
+    <Project Path="src/Backend/Slice3.Repository/Slice3.Repository.csproj" />
+  </Folder>
+  <Folder Name="/src/Frontend/">
+    <Project Path="src/Frontend/BlazorWasm.Ui/BlazorWasm.Ui.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Backend/">
+    <Project Path="tests/Backend/Slice1.Onion.Tests/Slice1.Onion.Tests.csproj" />
+    <Project Path="tests/Backend/Slice2.Services.Tests/Slice2.Services.Tests.csproj" />
+    <Project Path="tests/Backend/Slice3.Repository.Tests/Slice3.Repository.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,25 @@
+parameters:
+  - name: azureSubscription
+    type: string
+  - name: resourceGroupName
+    type: string
+  - name: location
+    type: string
+    default: 'eastus2'
+  - name: environment
+    type: string
+    default: 'dev'
+
+steps:
+- task: AzureCLI@2
+  displayName: 'Deploy Bicep Infra'
+  inputs:
+    azureSubscription: ${{ parameters.azureSubscription }}
+    scriptType: 'bash'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      az deployment group create \
+        --resource-group ${{ parameters.resourceGroupName }} \
+        --template-file infra/bicep/main.bicep \
+        --parameters environment=${{ parameters.environment }} \
+                     sqlAdminPassword=$(SqlAdminPassword)

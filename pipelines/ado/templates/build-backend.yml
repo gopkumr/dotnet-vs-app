@@ -1,0 +1,44 @@
+parameters:
+  - name: buildConfiguration
+    type: string
+    default: 'Release'
+
+steps:
+- task: UseDotNet@2
+  displayName: 'Use .NET 10.0'
+  inputs:
+    packageType: 'sdk'
+    version: '10.0.x'
+    includePreviewVersions: true
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore Backend'
+  inputs:
+    command: 'restore'
+    projects: 'src/Backend/**/*.csproj'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build Backend'
+  inputs:
+    command: 'build'
+    projects: 'src/Backend/**/*.csproj'
+    arguments: '--configuration ${{ parameters.buildConfiguration }} --no-restore'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Test Backend'
+  inputs:
+    command: 'test'
+    projects: 'tests/**/*.csproj'
+    arguments: '--configuration ${{ parameters.buildConfiguration }} --no-build'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Publish Host.Api'
+  inputs:
+    command: 'publish'
+    publishWebProjects: false
+    projects: 'src/Backend/Host.Api/Host.Api.csproj'
+    arguments: '--configuration ${{ parameters.buildConfiguration }} --output $(Build.ArtifactStagingDirectory)/backend'
+    zipAfterPublish: true
+
+- publish: $(Build.ArtifactStagingDirectory)/backend
+  artifact: backend-api
